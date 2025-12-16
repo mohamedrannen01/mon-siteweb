@@ -1,0 +1,35 @@
+// src/api/projectsApi.js
+import axiosClient from './axiosClient';
+
+const RESOURCE = '/projects';
+
+export async function getProjects() {
+  const res = await axiosClient.get(RESOURCE);
+  return res.data;
+}
+
+export async function getProjectById(id) {
+  const res = await axiosClient.get(`${RESOURCE}/${id}`);
+  return res.data;
+}
+
+export async function createProject(project) {
+  const res = await axiosClient.post(RESOURCE, project);
+  return res.data;
+}
+
+export async function updateProject(id, project) {
+  const res = await axiosClient.put(`${RESOURCE}/${id}`, project);
+  return res.data;
+}
+
+export async function deleteProject(id) {
+  await axiosClient.delete(`${RESOURCE}/${id}`);
+  return true;
+}
+
+// Recherche de projets
+export async function searchProjects(query) {
+  const res = await axiosClient.get(`${RESOURCE}?q=${query}`);
+  return res.data;
+}
