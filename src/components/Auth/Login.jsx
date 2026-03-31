@@ -1,205 +1,173 @@
-import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+// components/Admin/Login.jsx
+import React, { useState } from 'react';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { FaUser, FaLock, FaSignInAlt } from 'react-icons/fa';
 
-function Login() {
-  const [email, setEmail] = useState('admin@example.com');
-  const [password, setPassword] = useState('admin123');
-  const [error, setError] = useState(null);
+const Login = () => {
+  const [credentials, setCredentials] = useState({
+    email: '',
+    password: ''
+  });
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-
   const navigate = useNavigate();
   const location = useLocation();
+
   const from = location.state?.from?.pathname || '/admin';
 
-  async function handleSubmit(e) {
+  // NOUVEAUX IDENTIFIANTS
+  const ADMIN_EMAIL = 'admin@rannen.com';
+  const ADMIN_PASSWORD = 'rannen1111';
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setError(null);
+    setError('');
     setLoading(true);
 
-    try {
-      // Simulation de délai réseau
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
+    // Simuler un délai d'authentification
+    setTimeout(() => {
       // Vérifier les identifiants
-      const validCredentials = [
-        { email: 'admin@example.com', password: 'admin123' },
-        { email: 'eve.holt@reqres.in', password: 'cityslicka' },
-        { email: 'test@admin.com', password: 'password123' }
-      ];
-      
-      const isValid = validCredentials.some(
-        cred => cred.email === email && cred.password === password
-      );
-      
-      if (!isValid) {
-        throw new Error('Email ou mot de passe incorrect');
+      if (credentials.email === ADMIN_EMAIL && credentials.password === ADMIN_PASSWORD) {
+        // Stocker les informations de connexion
+        localStorage.setItem('authToken', 'demo-token-12345');
+        localStorage.setItem('userName', 'Rannen');
+        localStorage.setItem('userEmail', credentials.email);
+        localStorage.setItem('userRole', 'admin');
+        
+        // Rediriger vers la page demandée
+        navigate(from, { replace: true });
+      } else {
+        setError('Email ou mot de passe incorrect');
       }
-      
-      // Stocker les informations d'authentification
-      const token = 'simulated-token-' + Math.random().toString(36).substr(2, 9);
-      localStorage.setItem('authToken', token);
-      localStorage.setItem('userEmail', email);
-      localStorage.setItem('userName', email.split('@')[0]);
-      localStorage.setItem('userRole', 'admin');
-      
-      // Déclencher un événement pour notifier le Navbar
-      window.dispatchEvent(new StorageEvent('storage', {
-        key: 'authToken',
-        oldValue: null,
-        newValue: token
-      }));
-      
-      // Rediriger vers la page demandée
-      navigate(from, { replace: true });
-      
-    } catch (err) {
-      setError(err.message || 'Erreur de connexion. Veuillez réessayer.');
-    } finally {
       setLoading(false);
-    }
-  }
+    }, 800);
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setCredentials(prev => ({
+      ...prev,
+      [name]: value
+    }));
+    // Effacer l'erreur quand l'utilisateur tape
+    if (error) setError('');
+  };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 px-4 py-12">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl shadow-2xl mb-6">
-            <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 to-teal-50 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-2xl shadow-2xl">
+        {/* Logo/Icon */}
+        <div className="text-center">
+          <div className="mx-auto h-20 w-20 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-2xl flex items-center justify-center shadow-lg">
+            <FaSignInAlt className="h-10 w-10 text-white" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Connexion Admin
-          </h1>
-          <p className="text-gray-600">
-            Accédez à l'espace d'administration
+          <h2 className="mt-6 text-3xl font-extrabold text-gray-900">
+            Administration
+          </h2>
+          <p className="mt-2 text-sm text-gray-600">
+            Connectez-vous pour accéder à l'espace administrateur
           </p>
         </div>
-
-        <div className="bg-white rounded-2xl shadow-xl p-8 border border-emerald-100">
+        
+        {/* Formulaire */}
+        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           {error && (
-            <div className="mb-6 rounded-xl bg-red-50 border border-red-200 px-4 py-3 animate-fade-in">
-              <div className="flex items-center">
-                <svg className="w-5 h-5 text-red-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                </svg>
-                <p className="text-red-700 text-sm font-medium">{error}</p>
+            <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-lg">
+              <div className="flex">
+                <div className="flex-shrink-0">
+                  <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="ml-3">
+                  <p className="text-sm text-red-700">{error}</p>
+                </div>
               </div>
             </div>
           )}
-
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Adresse e-mail
+          
+          <div className="rounded-md shadow-sm -space-y-px">
+            <div className="mb-4">
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                Email
               </label>
               <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <FaUser className="h-5 w-5 text-gray-400" />
+                </div>
                 <input
+                  id="email"
+                  name="email"
                   type="email"
                   autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-emerald-200 px-4 py-3 pl-11 text-gray-900 placeholder-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
-                  placeholder="admin@example.com"
                   required
-                  disabled={loading}
+                  value={credentials.email}
+                  onChange={handleChange}
+                  className="appearance-none rounded-lg relative block w-full pl-10 px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 focus:z-10 sm:text-sm"
+                  placeholder="Email"
                 />
-                <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-emerald-500">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
-                  </svg>
-                </div>
               </div>
             </div>
             
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
                 Mot de passe
               </label>
               <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <FaLock className="h-5 w-5 text-gray-400" />
+                </div>
                 <input
+                  id="password"
+                  name="password"
                   type="password"
                   autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-emerald-200 px-4 py-3 pl-11 text-gray-900 placeholder-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
-                  placeholder="••••••••"
                   required
-                  disabled={loading}
+                  value={credentials.password}
+                  onChange={handleChange}
+                  className="appearance-none rounded-lg relative block w-full pl-10 px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 focus:z-10 sm:text-sm"
+                  placeholder="Mot de passe"
                 />
-                <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-emerald-500">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                </div>
               </div>
             </div>
-            
+          </div>
+          
+          <div>
             <button
               type="submit"
               disabled={loading}
-              className={`w-full py-3.5 px-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 ${
-                loading
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-lg hover:shadow-xl hover:scale-[1.02]'
-              }`}
+              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <>
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                  <span>Connexion en cours...</span>
+                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Connexion...
                 </>
               ) : (
                 <>
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-                  </svg>
-                  <span>Se connecter</span>
+                  <FaSignInAlt className="mr-2 h-5 w-5" />
+                  Se connecter
                 </>
               )}
             </button>
-            
-            <div className="text-center pt-6 border-t border-emerald-100">
-              <div className="mb-4">
-                <p className="text-sm font-medium text-gray-700 mb-2">Identifiants de test :</p>
-                <div className="space-y-1 text-sm text-gray-600">
-                  <div className="flex items-center justify-center gap-2">
-                    <span className="font-mono bg-emerald-50 px-2 py-1 rounded">admin@example.com</span>
-                    <span>/</span>
-                    <span className="font-mono bg-emerald-50 px-2 py-1 rounded">admin123</span>
-                  </div>
-                  <div className="text-xs text-gray-500">
-                    <p>Mode simulation locale activé</p>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="inline-flex items-center gap-2 bg-blue-50 px-4 py-2 rounded-lg">
-                <svg className="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <p className="text-xs text-blue-600">
-                  Utilise la simulation locale - Pas besoin d'API externe
-                </p>
-              </div>
-            </div>
-          </form>
-
-          <div className="mt-6 text-center">
-            <a 
-              href="/" 
-              className="text-sm text-emerald-600 hover:text-emerald-800 hover:underline font-medium inline-flex items-center gap-1"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              Retour à l'accueil
-            </a>
           </div>
-        </div>
+          
+          <div className="text-center text-sm text-gray-600">
+            <Link to="/" className="font-medium text-emerald-600 hover:text-emerald-500">
+              ← Retour au site
+            </Link>
+          </div>
+          
+          <div className="text-center text-xs text-gray-400 border-t pt-4 mt-4">
+            <p>Espace administrateur sécurisé</p>
+          </div>
+        </form>
       </div>
     </div>
   );
-}
+};
 
 export default Login;

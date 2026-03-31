@@ -30,8 +30,8 @@ const AdminLayout = () => {
     }, 100);
   };
 
-  // Récupérer l'email de l'utilisateur connecté
-  const userEmail = localStorage.getItem('userEmail') || 'Admin';
+  // Ne plus afficher l'email
+  const userName = localStorage.getItem('userName') || 'Admin';
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-gray-50 to-emerald-50">
@@ -45,7 +45,7 @@ const AdminLayout = () => {
             <div>
               <h2 className="text-2xl font-bold">Admin Panel</h2>
               <p className="text-emerald-200 text-sm">Connecté en tant que</p>
-              <p className="text-emerald-100 text-sm font-medium">{userEmail}</p>
+              <p className="text-emerald-100 text-sm font-medium">{userName}</p>
             </div>
           </div>
         </div>
